@@ -3,3 +3,21 @@
 Worked problems and fact-checks on the chemistry and physics behind CANDU reactors and small modular reactors (SMRs).
 
 Each notebook starts from first principles, explains the chemistry in plain language, solves the equations in Python, and checks its own answers: against an exact formula, a numerical solution, or published figures.
+
+## Notebooks
+
+| # | Topic | Question | Main idea |
+|---|---|---|---|
+| 01 | [Coolant chemistry](notebooks/coolant-chemistry/01_pD_and_LiOD.ipynb) | How much LiOD keeps CANDU heavy-water coolant at the right pD? | Acid–base equilibrium in D₂O, and why a pH meter reads differently in heavy water |
+| 02 | [Reactor physics](notebooks/reactor-physics/02_xenon_after_shutdown.ipynb) | Why can't a reactor restart right after shutdown? | The I-135 → Xe-135 decay chain and the xenon peak |
+| 03 | [Medical isotopes](notebooks/medical-isotopes/03_lu177_production.ipynb) | How is lutetium-177 made in a reactor, and for how long should the target stay in? | Neutron activation, Bateman equations and target burn-up |
+
+A few results:
+
+- **01:** a meter reading of 10.3 needs about **0.40 mg of lithium per kg** of heavy water. Treating the coolant as normal water would overdose lithium by about 3.5 times.
+- **02:** at a flux of 10¹⁴ n/cm²/s, xenon peaks **about 10 hours** after shutdown, at 4.5 times its running level.
+- **03:** with burn-up included, Lu-177 activity peaks after **about 20 days** at 10¹⁴ n/cm²/s. The simple textbook formula overestimates it by about a third at that point.
+
+## Fact-checks
+
+[`fact-checks/`](fact-checks/) holds short checks of specific claims about CANDU, SMRs and nuclear chemistry. Each one states the claim, where it came from, how it was checked, and the verdict. See the [template](fact-checks/TEMPLATE.md).
