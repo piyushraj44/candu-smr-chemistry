@@ -53,7 +53,7 @@ Effects 1 and 2 win, so the total is positive.
 
 $$\Delta\rho_\text{void} = \frac{1}{1.12531} - \frac{1}{1.14636} = 0.016318 = 16.32\ \text{mk}$$
 
-(1 mk is one milli-k: a reactivity of 0.001.) This reproduces the reported value exactly.
+(1 mk is one milli-k: a reactivity of 0.001.) This reproduces the reported value exactly. To compute the void reactivity from scratch with Monte Carlo neutron transport, see the [OpenMC notebook](../notebooks/reactor-physics/04_openmc_void_reactivity.ipynb).
 
 **2. Is 16 mk a lot?** The useful yardstick is the **delayed neutron fraction**, β, the small share of neutrons that appear seconds after fission instead of instantly. For uranium-235 it's about 6.5 mk; in CANDU's equilibrium fuel it's somewhat lower, because plutonium has fewer delayed neutrons. While added reactivity stays below β, power rises slowly enough for control systems to act. **16 mk is about 2.5 times β**, so full, instant voiding of the whole core would be serious.
 
