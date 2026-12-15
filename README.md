@@ -38,3 +38,18 @@ To re-run every notebook from scratch and confirm all the built-in checks still 
 ```bash
 ./tools/run_all.sh
 ```
+
+## How the notebooks are written
+
+- **Plain language first.** Each step says what is happening chemically before any equation.
+- **Every constant has a source.** Values come from NNDC / IAEA nuclear data, standard textbooks or peer-reviewed papers, cited in a table at the top of each notebook.
+- **Answers are checked.** Exact solutions are compared with numerical ones, and the notebooks stop with an error if a check fails.
+- **Limits are stated.** Each notebook ends with what it does *not* cover.
+
+## Scope and caveats
+
+These are learning and exploration notebooks, not engineering or safety calculations. Fluxes and some plant figures are illustrative, because the real values for specific reactors are often not public. Please check numbers against primary sources before relying on them.
+
+## License
+
+Code is released under the MIT License (see [LICENSE](LICENSE)).
