@@ -62,3 +62,22 @@ $$\Delta\rho_\text{void} = \frac{1}{1.12531} - \frac{1}{1.14636} = 0.016318 = 16
 - The 16 mk is for a *single lattice cell* with *all* its coolant gone. In a real large break, coolant voids over a few seconds and not uniformly across the core.
 - CANDU's heavy-water moderator gives a long neutron generation time, so power changes are slower than in light-water reactors ([UNENE](https://unene.ca/wp-content/uploads/2025/11/13-Reactor-Safety-Design-and-Safety-Analysis.pdf)).
 - Two independent, fast shutdown systems are designed specifically for this case.
+
+## Verdict and why
+
+**True:** natural-uranium CANDU reactors, including the EC6, have a positive coolant void reactivity. A modern lattice calculation puts it at about +16 mk for fresh natural-uranium fuel, and textbooks explain why from basic reactor physics.
+
+**Misleading:** "unsafe like Chernobyl" leaves out the differences that matter:
+
+- In the RBMK, the void coefficient grew with operating conditions and reached about six times its usual value before the accident.
+- In CANDU it is stable and bounded, and the design credits two independent, fast-acting shutdown systems for exactly this event.
+- Later CANDU designs, such as the ACR, showed the effect can be made **negative** by using slightly enriched fuel and an absorbing central element. The EC6 keeps natural uranium and relies on its shutdown systems instead.
+
+The fair summary: positive void reactivity is a real design weakness that CANDU *accepts and engineers around*. It is not an unmanaged hazard.
+
+## Limits
+
+- I relied on published calculations and educational sources, not plant safety analyses, which are mostly not public.
+- The 16.32 mk figure is for fresh natural-uranium fuel in one lattice cell. Whole-core values depend on fuel burnup and how much of the core voids. I didn't find a public whole-core EC6 figure.
+- I didn't find a reliable public value for CANDU's neutron generation time or effective β, so check those against a primary text such as *The Essential CANDU* before quoting numbers.
+- What a regulator would accept, for example the NRC in its first-ever heavy-water reactor review, is a separate question that this fact-check doesn't answer.
