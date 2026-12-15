@@ -11,6 +11,7 @@ Each notebook starts from first principles, explains the chemistry in plain lang
 | 01 | [Coolant chemistry](notebooks/coolant-chemistry/01_pD_and_LiOD.ipynb) | How much LiOD keeps CANDU heavy-water coolant at the right pD? | Acid–base equilibrium in D₂O, and why a pH meter reads differently in heavy water |
 | 02 | [Reactor physics](notebooks/reactor-physics/02_xenon_after_shutdown.ipynb) | Why can't a reactor restart right after shutdown? | The I-135 → Xe-135 decay chain and the xenon peak |
 | 03 | [Medical isotopes](notebooks/medical-isotopes/03_lu177_production.ipynb) | How is lutetium-177 made in a reactor, and for how long should the target stay in? | Neutron activation, Bateman equations and target burn-up |
+| 04 | [Reactor physics, OpenMC](notebooks/reactor-physics/04_openmc_void_reactivity.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/piyushraj44/candu-smr-chemistry/blob/main/notebooks/reactor-physics/04_openmc_void_reactivity.ipynb) | What is the coolant void reactivity of a CANDU-6 lattice cell? | Monte Carlo neutron transport with real nuclear data, cooled vs voided; runs in Google Colab |
 
 A few results:
 
@@ -34,6 +35,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 jupyter lab
 ```
+
+Notebook 04 uses OpenMC, which isn't on PyPI. The easiest way to run it is the **Open in Colab** button, which installs everything in Google's cloud.
 
 To re-run every notebook from scratch and confirm all the built-in checks still pass:
 
