@@ -22,6 +22,8 @@ A few results:
 
 [`fact-checks/`](fact-checks/) holds short checks of specific claims about CANDU, SMRs and nuclear chemistry. Each one states the claim, where it came from, how it was checked, and the verdict. See the [template](fact-checks/TEMPLATE.md).
 
+First fact-check: [does CANDU's positive void reactivity make it unsafe like Chernobyl?](fact-checks/candu-positive-void-reactivity.md)
+
 ## Running the notebooks
 
 You need Python 3.11 or newer.
