@@ -34,3 +34,15 @@ If the coolant is lost, the moderator is still there, so neutrons are still slow
 3. **A change in the thermal neutron spectrum.** Hot coolant shifts thermal neutrons to slightly higher energies, near a resonance in plutonium-239. Removing the coolant changes this. This effect partly *cancels* the first two in used fuel that has built up plutonium.
 
 Effects 1 and 2 win, so the total is positive.
+
+## Evidence
+
+| Source | What it says | Type |
+|---|---|---|
+| [Similarity of a CANDU-6 lattice cell to criticality benchmarks (Zenodo)](https://zenodo.org/records/23245176) | For a 37-element natural-uranium CANDU-6 lattice cell: k = 1.12531 cooled, 1.14636 voided, giving CVR = **16.32 ± 0.13 mk** with ENDF/B-VIII.1 nuclear data | Computational study |
+| [UNENE, *The Essential CANDU*, Reactor Statics](https://unene.ca/essentialcandu/pdf/4%20-%20Reactor%20Statics.pdf) | The positive void effect comes from spectral changes, mainly in the fast-fission factor and the resonance escape probability | Textbook (educational) |
+| [UNENE, Reactor Safety Design](https://unene.ca/wp-content/uploads/2025/11/13-Reactor-Safety-Design-and-Safety-Analysis.pdf) | CANDU has been criticised for its positive void coefficient; a loss of coolant in a light-water reactor shuts it down instead | Textbook (educational) |
+| [CANTEACH, Shutdown Systems](https://canteach.candu.org/Content%20Library/20053813.pdf) | Two independent shutdown systems: SDS1 drops absorber rods; SDS2 injects liquid poison into the moderator | Training material |
+| [RMC thesis on burnable absorbers](https://espace.rmc-cmr.ca/jspui/bitstream/11264/1862/1/Couture%20Final%20MASc%20Submission.pdf) | A large loss-of-coolant accident is the limiting case for shutdown speed, because of the positive void coefficient and how fast void forms | Master's thesis |
+| [Canadian Nuclear FAQ, Section D](https://www.nuclearfaq.ca/cnf_sectionD.htm) | In the RBMK, the void coefficient depended on power level and core configuration and was about **six times** higher just before the accident; in CANDU it is stable and covered by two fast shutdown systems | Secondary (expert FAQ) |
+| [NRC presentation on ACR-700](https://www.nrc.gov/docs/ML0427/ML042780640.pdf) | The Advanced CANDU design used slightly enriched fuel to make the total void reactivity about **−7 mk** | Regulator document |
