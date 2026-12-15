@@ -46,3 +46,19 @@ Effects 1 and 2 win, so the total is positive.
 | [RMC thesis on burnable absorbers](https://espace.rmc-cmr.ca/jspui/bitstream/11264/1862/1/Couture%20Final%20MASc%20Submission.pdf) | A large loss-of-coolant accident is the limiting case for shutdown speed, because of the positive void coefficient and how fast void forms | Master's thesis |
 | [Canadian Nuclear FAQ, Section D](https://www.nuclearfaq.ca/cnf_sectionD.htm) | In the RBMK, the void coefficient depended on power level and core configuration and was about **six times** higher just before the accident; in CANDU it is stable and covered by two fast shutdown systems | Secondary (expert FAQ) |
 | [NRC presentation on ACR-700](https://www.nrc.gov/docs/ML0427/ML042780640.pdf) | The Advanced CANDU design used slightly enriched fuel to make the total void reactivity about **−7 mk** | Regulator document |
+
+## Check
+
+**1. Does the published value add up?** Using the two *k* values from the Zenodo study:
+
+$$\Delta\rho_\text{void} = \frac{1}{1.12531} - \frac{1}{1.14636} = 0.016318 = 16.32\ \text{mk}$$
+
+(1 mk is one milli-k: a reactivity of 0.001.) This reproduces the reported value exactly.
+
+**2. Is 16 mk a lot?** The useful yardstick is the **delayed neutron fraction**, β, the small share of neutrons that appear seconds after fission instead of instantly. For uranium-235 it's about 6.5 mk; in CANDU's equilibrium fuel it's somewhat lower, because plutonium has fewer delayed neutrons. While added reactivity stays below β, power rises slowly enough for control systems to act. **16 mk is about 2.5 times β**, so full, instant voiding of the whole core would be serious.
+
+**3. Why that isn't the whole story.**
+
+- The 16 mk is for a *single lattice cell* with *all* its coolant gone. In a real large break, coolant voids over a few seconds and not uniformly across the core.
+- CANDU's heavy-water moderator gives a long neutron generation time, so power changes are slower than in light-water reactors ([UNENE](https://unene.ca/wp-content/uploads/2025/11/13-Reactor-Safety-Design-and-Safety-Analysis.pdf)).
+- Two independent, fast shutdown systems are designed specifically for this case.
