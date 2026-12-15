@@ -21,3 +21,20 @@ A few results:
 ## Fact-checks
 
 [`fact-checks/`](fact-checks/) holds short checks of specific claims about CANDU, SMRs and nuclear chemistry. Each one states the claim, where it came from, how it was checked, and the verdict. See the [template](fact-checks/TEMPLATE.md).
+
+## Running the notebooks
+
+You need Python 3.11 or newer.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab
+```
+
+To re-run every notebook from scratch and confirm all the built-in checks still pass:
+
+```bash
+./tools/run_all.sh
+```
