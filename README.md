@@ -12,18 +12,29 @@ Each notebook starts from first principles, explains the chemistry in plain lang
 | 02 | [Reactor physics](notebooks/reactor-physics/02_xenon_after_shutdown.ipynb) | Why can't a reactor restart right after shutdown? | The I-135 → Xe-135 decay chain and the xenon peak |
 | 03 | [Medical isotopes](notebooks/medical-isotopes/03_lu177_production.ipynb) | How is lutetium-177 made in a reactor, and for how long should the target stay in? | Neutron activation, Bateman equations and target burn-up |
 | 04 | [Reactor physics, OpenMC](notebooks/reactor-physics/04_openmc_void_reactivity.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/piyushraj44/candu-smr-chemistry/blob/main/notebooks/reactor-physics/04_openmc_void_reactivity.ipynb) | What is the coolant void reactivity of a CANDU-6 lattice cell? | Monte Carlo neutron transport with real nuclear data, cooled vs voided; runs in Google Colab |
+| 05 | [Reactor physics](notebooks/reactor-physics/05_samarium_after_shutdown.ipynb) | Does samarium-149 ever go away after a shutdown? | A stable poison: which level depends on flux and which doesn't |
+| 06 | [SMR](notebooks/smr/06_decay_heat_and_pool_boiloff.ipynb) | How long can an SMR's pool keep the core cool? | Decay heat and passive cooling by boiling |
+| 07 | [Reactor physics](notebooks/reactor-physics/07_point_kinetics_reactor_period.ipynb) | How fast does reactor power rise after a reactivity step? | Delayed neutrons, point kinetics and the inhour equation |
+| 08 | [Reactor physics](notebooks/reactor-physics/08_neutron_moderation_monte_carlo.ipynb) | Why does CANDU pay for heavy water? | Monte Carlo collisions and the moderating ratio |
+| 09 | [Fuel](notebooks/fuel/09_fuel_centreline_temperature.ipynb) | How hot is the middle of a fuel pellet? | Heat conduction when conductivity falls with temperature |
+| 10 | [Heavy water](notebooks/heavy-water/10_tritium_buildup_and_removal.ipynb) ([problem](problems/10_tritium_in_heavy_water.md)) | How much tritium builds up in the moderator, and how do you hold it down? | Production against decay, helium-3 turning back, and a removal plant |
 
 A few results:
 
 - **01:** a meter reading of 10.3 needs about **0.40 mg of lithium per kg** of heavy water. Treating the coolant as normal water would overdose lithium by about 3.5 times.
 - **02:** at a flux of 10¹⁴ n/cm²/s, xenon peaks **about 10 hours** after shutdown, at 4.5 times its running level.
 - **03:** with burn-up included, Lu-177 activity peaks after **about 20 days** at 10¹⁴ n/cm²/s. The simple textbook formula overestimates it by about a third at that point.
+- **10:** with no removal, moderator tritium heads for about **83 Ci/kg**. Holding it at 10 Ci/kg means treating about 110 Mg of heavy water a year.
+
+![Moderator tritium over time, and the water that must be treated to hold a target level](docs/figures/10_tritium.png)
 
 ## Fact-checks
 
 [`fact-checks/`](fact-checks/) holds short checks of specific claims about CANDU, SMRs and nuclear chemistry. Each one states the claim, where it came from, how it was checked, and the verdict. See the [template](fact-checks/TEMPLATE.md).
 
 First fact-check: [does CANDU's positive void reactivity make it unsafe like Chernobyl?](fact-checks/candu-positive-void-reactivity.md)
+
+Latest: [is tritium's own decay negligible in CANDU?](fact-checks/candu-tritium-decay-negligible.md)
 
 ## Running the notebooks
 
