@@ -12,6 +12,11 @@ Each notebook starts from first principles, explains the chemistry in plain lang
 | 02 | [Reactor physics](notebooks/reactor-physics/02_xenon_after_shutdown.ipynb) | Why can't a reactor restart right after shutdown? | The I-135 → Xe-135 decay chain and the xenon peak |
 | 03 | [Medical isotopes](notebooks/medical-isotopes/03_lu177_production.ipynb) | How is lutetium-177 made in a reactor, and for how long should the target stay in? | Neutron activation, Bateman equations and target burn-up |
 | 04 | [Reactor physics, OpenMC](notebooks/reactor-physics/04_openmc_void_reactivity.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/piyushraj44/candu-smr-chemistry/blob/main/notebooks/reactor-physics/04_openmc_void_reactivity.ipynb) | What is the coolant void reactivity of a CANDU-6 lattice cell? | Monte Carlo neutron transport with real nuclear data, cooled vs voided; runs in Google Colab |
+| 05 | [Reactor physics](notebooks/reactor-physics/05_samarium_after_shutdown.ipynb) | Does samarium-149 ever go away after a shutdown? | A stable poison: which level depends on flux and which doesn't |
+| 06 | [SMR](notebooks/smr/06_decay_heat_and_pool_boiloff.ipynb) | How long can an SMR's pool keep the core cool? | Decay heat and passive cooling by boiling |
+| 07 | [Reactor physics](notebooks/reactor-physics/07_point_kinetics_reactor_period.ipynb) | How fast does reactor power rise after a reactivity step? | Delayed neutrons, point kinetics and the inhour equation |
+| 08 | [Reactor physics](notebooks/reactor-physics/08_neutron_moderation_monte_carlo.ipynb) | Why does CANDU pay for heavy water? | Monte Carlo collisions and the moderating ratio |
+| 09 | [Fuel](notebooks/fuel/09_fuel_centreline_temperature.ipynb) | How hot is the middle of a fuel pellet? | Heat conduction when conductivity falls with temperature |
 
 A few results:
 
