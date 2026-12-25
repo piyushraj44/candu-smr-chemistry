@@ -30,7 +30,7 @@ A few results:
 
 ![SMR digital twin tracking hidden xenon through two solar days and a trip](docs/figures/11_xenon_twin.gif)
 
-The [interactive simulator](docs/simulator/index.html) runs notebook 11's models in your browser. Download the repo and open `docs/simulator/index.html`.
+**[Try the interactive simulator](https://piyushraj44.github.io/candu-smr-chemistry/simulator/)**: it runs notebook 11's models in your browser.
 
 ![Moderator tritium over time, and the water that must be treated to hold a target level](docs/figures/10_tritium.png)
 
