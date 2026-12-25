@@ -18,6 +18,7 @@ Each notebook starts from first principles, explains the chemistry in plain lang
 | 08 | [Reactor physics](notebooks/reactor-physics/08_neutron_moderation_monte_carlo.ipynb) | Why does CANDU pay for heavy water? | Monte Carlo collisions and the moderating ratio |
 | 09 | [Fuel](notebooks/fuel/09_fuel_centreline_temperature.ipynb) | How hot is the middle of a fuel pellet? | Heat conduction when conductivity falls with temperature |
 | 10 | [Heavy water](notebooks/heavy-water/10_tritium_buildup_and_removal.ipynb) ([problem](problems/10_tritium_in_heavy_water.md)) | How much tritium builds up in the moderator, and how do you hold it down? | Production against decay, helium-3 turning back, and a removal plant |
+| 11 | [SMR, machine learning](notebooks/smr/11_xenon_digital_twin.ipynb) ([problem](problems/11_xenon_in_a_load_following_smr.md)) | Can you work out hidden xenon in an SMR that follows solar power? | A Kalman filter corrected by a neural network, with a guard that switches the network off outside its training range |
 
 A few results:
 
@@ -25,6 +26,11 @@ A few results:
 - **02:** at a flux of 10¹⁴ n/cm²/s, xenon peaks **about 10 hours** after shutdown, at 4.5 times its running level.
 - **03:** with burn-up included, Lu-177 activity peaks after **about 20 days** at 10¹⁴ n/cm²/s. The simple textbook formula overestimates it by about a third at that point.
 - **10:** with no removal, moderator tritium heads for about **83 Ci/kg**. Holding it at 10 Ci/kg means treating about 110 Mg of heavy water a year.
+- **11:** hidden xenon can be estimated to **about 0.9 mk** in simulated normal running. ML alone doesn't beat a Kalman filter, and it fails on a reactor trip it never saw, so the hybrid falls back to physics there.
+
+![SMR digital twin tracking hidden xenon through two solar days and a trip](docs/figures/11_xenon_twin.gif)
+
+**[Try the interactive simulator](https://piyushraj44.github.io/candu-smr-chemistry/simulator/)**: it runs notebook 11's models in your browser.
 
 ![Moderator tritium over time, and the water that must be treated to hold a target level](docs/figures/10_tritium.png)
 

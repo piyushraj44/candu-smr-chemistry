@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMR xenon digital twin</title>
+<style>
+  :root { --bg:#f5f7f8; --panel:#fff; --ink:#16202a; --muted:#5b6875; --line:#d8dfe5; --blue:#2563eb; --green:#047857; --red:#c81e1e; --rod:#7b8794; --xe:#0d9488; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10161c; --panel:#18212a; --ink:#e8eef3; --muted:#9aa8b5; --line:#2c3843; --blue:#6ea0ff; --green:#34d399; --red:#ff7b7b; --rod:#8d9aa7; --xe:#5eead4; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; line-height:1.2; margin:0 0 6px; }
+  p { margin:0 0 12px; max-width:70ch; } .muted { color:var(--muted); font-size:.9rem; }
+  .grid { display:grid; grid-template-columns:300px minmax(0,1fr); gap:16px; margin-top:16px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  canvas { display:block; width:100%; }
+  #core { height:270px; } #plot { height:510px; }
+  #status { font-weight:650; margin:10px 0 0; min-height:3em; } #status.bad { color:var(--red); }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; }
+  button, select { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 12px; min-height:42px; cursor:pointer; }
+  button:hover { border-color:var(--muted); } button.main { background:var(--ink); color:var(--bg); } button.trip { color:var(--red); border-color:var(--red); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  label { display:flex; gap:8px; align-items:center; max-width:100%; } select { min-width:0; flex:1; } input[type=range] { width:170px; accent-color:var(--blue); }
+  dl { display:grid; grid-template-columns:1fr auto; gap:4px 12px; margin:12px 0 0; font-size:.93rem; } dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; font-weight:600; text-align:right; }
+  .key { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:.86rem; color:var(--muted); margin-bottom:6px; }
+  .key i { display:inline-block; width:22px; border-top:3px solid; vertical-align:middle; margin-right:6px; }
+  @media (max-width:800px) { .grid { grid-template-columns:1fr; } #plot { height:380px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Can you see the xenon?</h1>
+  <p>Change the power of a small reactor and watch hidden xenon build up. The green line is what the digital twin works out from noisy power and rod readings alone. The dashed line is the real level, which operators can't see.</p>
+
+  <div class="controls">
+    <button class="main" id="play">Pause</button>
+    <label>Schedule
+      <select id="mode"><option value="solar">Follow the sun (50% from 9:00 to 16:00)</option><option value="manual">Manual</option></select></label>
+    <label>Power <input type="range" id="power" min="50" max="100" value="100"><output id="powerOut">100%</output></label>
+    <button class="trip" id="trip">Trip reactor</button>
+    <button id="reset">New reactor</button>
+    <label><input type="checkbox" id="noisy"> 3× sensor noise</label>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-label="Reactor core">
+      <canvas id="core" role="img" aria-label="Cartoon of the core with control rods entering from below"></canvas>
+      <p class="muted" style="margin:6px 0 0">Colour is power, dots are xenon, grey bars are control rods. A cartoon, not a core map.</p>
+      <p id="status" role="status"></p>
+      <dl><dt>Real xenon (hidden)</dt><dd id="vTrue"></dd><dt>Digital twin</dt><dd id="vEst"></dd><dt>ML alone</dt><dd id="vMl"></dd><dt>Network</dt><dd id="vNet"></dd><dt>If tripped now, wait</dt><dd id="vWait"></dd></dl>
+    </section>
+    <section class="panel" aria-label="Charts">
+      <div class="key"><span><i style="color:var(--blue)"></i>Power</span><span><i style="color:var(--green)"></i>Digital twin, with 90% band</span><span><i style="color:var(--rod);border-top-style:dotted"></i>ML alone</span><span><i style="color:var(--ink);border-top-style:dashed"></i>Real xenon</span></div>
+      <canvas id="plot" role="img" aria-label="Power and xenon over the last 96 hours"></canvas>
+    </section>
+  </div>
+  <p class="muted" style="margin-top:16px">Simulated data with illustrative reactor values, not a real plant or a safety tool. "New reactor" draws different hidden errors each time. Method and limits: <a href="https://github.com/piyushraj44/candu-smr-chemistry/blob/main/notebooks/smr/11_xenon_digital_twin.ipynb" style="color:inherit">notebook 11</a>.</p>
+</main>
+<script src="model.js"></script>
+<script>
+"use strict";
+// ---------- physics, same as the notebook ----------
+const HOUR = 3600, LI = Math.LN2 / (6.57 * HOUR), LX = Math.LN2 / (9.14 * HOUR), GI = 0.0639, GX = 0.00237, SX = 2.65e-18;
+const PHI0 = 3e13, A0 = 15, R0 = 8, DT = 600, W = 48;
+const worth = phi => 1000 * (GI + GX) / 2.42 * SX * phi / (LX + SX * phi), K0 = worth(PHI0);
+function step(i, x, p0, p1, phi) {
+  const b = SX * phi, pm = (p0 + p1) / 2, h = DT;
+  const di = (i, p) => LI * (p - i), dx = (i, x, p) => (GX * p + GI * i) / (GI + GX) * (LX + b) - (LX + b * p) * x;
+  const a1 = di(i, p0), b1 = dx(i, x, p0), a2 = di(i + h/2*a1, pm), b2 = dx(i + h/2*a1, x + h/2*b1, pm);
+  const a3 = di(i + h/2*a2, pm), b3 = dx(i + h/2*a2, x + h/2*b2, pm), a4 = di(i + h*a3, p1), b4 = dx(i + h*a3, x + h*b3, p1);
+  return [i + h/6*(a1 + 2*a2 + 2*a3 + a4), x + h/6*(b1 + 2*b2 + 2*b3 + b4)];
+}
+// ---------- Kalman filter ----------
+const M = 8, Q = [1e-5, 1e-5, 0.0025, 0, 0, 0, 0, 0];
+function predict(z, pa, pb) {
+  let [i, x] = z; const phi = PHI0 * Math.exp(z[3]); pa /= z[7]; pb /= z[7];
+  for (let s = 0; s < 6; s++) [i, x] = step(i, x, pa + (pb-pa)*s/6, pa + (pb-pa)*(s+1)/6, phi);
+  const o = z.slice(); o[0] = i; o[1] = x; return o;
+}
+const rodsFor = (z, p) => z[6] * (R0 + z[2] + A0 * z[5] * (1 - p / z[7]) - (z[4] * worth(PHI0 * Math.exp(z[3])) * z[1] - K0));
+const nudge = (z, c, e) => { const o = z.slice(); o[c] += e; return o; };
+function kalman(obs) {
+  let z = MODEL.Z0.slice(), P = [...Array(M)].map((_, r) => MODEL.COV0.slice(r*M, r*M + M));
+  const e = 1e-4, v = 0.04 + (0.01 * A0) ** 2;
+  for (let j = 0; j <= W; j++) {
+    const p = obs[j];
+    if (j) {
+      const F = [...Array(M)].map(() => Array(M));
+      for (let c = 0; c < M; c++) { const u = predict(nudge(z, c, e), obs[j-1], p), d = predict(nudge(z, c, -e), obs[j-1], p); for (let r = 0; r < M; r++) F[r][c] = (u[r] - d[r]) / (2*e); }
+      z = predict(z, obs[j-1], p);
+      const FP = F.map(f => P[0].map((_, c) => f.reduce((s, a, k) => s + a * P[k][c], 0)));
+      P = FP.map((f, r) => F.map((g, c) => f.reduce((s, a, k) => s + a * g[k], 0) + (r === c ? Q[r] : 0)));
+    }
+    const H = z.map((_, c) => (rodsFor(nudge(z, c, e), p) - rodsFor(nudge(z, c, -e), p)) / (2*e));
+    const PH = P.map(r => r.reduce((s, a, k) => s + a * H[k], 0)), S = PH.reduce((s, a, k) => s + a * H[k], 0) + v;
+    if (p <= 0.2) continue;      // shut down: rods say nothing about xenon
+    const err = obs[W + 1 + j] - rodsFor(z, p);
+    z = z.map((a, k) => a + PH[k] / S * err);
+    P = P.map((r, a) => r.map((q, b) => q - PH[a] * PH[b] / S));
+  }
+  const K = z[4] * worth(PHI0 * Math.exp(z[3])); return [K * z[1], K * z[0]];
+}
+// ---------- neural networks ----------
+function network(m, input) {
+  const x0 = input.map((v, k) => (v - m.mx[k]) / m.sx[k]), out = [0, 0];
+  for (const n of m.nets) {
+    let a = x0;
+    n.b.forEach((b, l) => {
+      const y = b.slice(), w = n.W[l], nb = b.length;
+      for (let r = 0; r < a.length; r++) for (let c = 0; c < nb; c++) y[c] += a[r] * w[r * nb + c];
+      a = l < n.b.length - 1 ? y.map(v => Math.max(v, 0)) : y;
+    });
+    out[0] += a[0] / m.nets.length; out[1] += a[1] / m.nets.length;
+  }
+  return out.map((v, k) => v * m.sy[k] + m.my[k]);
+}
+const guarded = obs => Math.min(...obs.slice(0, W + 1)) <= MODEL.guard;
+function hybrid(obs) { const k = kalman(obs); if (guarded(obs)) return k; const d = network(MODEL.hybrid, obs.concat(k)); return [k[0] + d[0], k[1] + d[1]]; }
+function selfTest() {           // largest difference from Python, in mk
+  let worst = 0; const c = MODEL.check;
+  c.obs.forEach((o, n) => [[kalman(o), c.kalman[n]], [hybrid(o), c.hybrid[n]], [network(MODEL.ml, o), c.ml[n]]].forEach(([a, b]) => a.forEach((v, k) => worst = Math.max(worst, Math.abs(v - b[k])))));
+  return worst;
+}
+// ---------- the simulated reactor ----------
+const $ = id => document.getElementById(id);
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+let R, hist, tripped, playing = true;
+function reset() {
+  R = { phi: PHI0 * Math.exp(0.12 * gauss()), k: 1 + 0.06 * gauss(), a: 1 + 0.12 * gauss(), s: 1 + 0.06 * gauss(), g: 1 + 0.01 * gauss(), b: gauss(), i: 1, x: 1, p: 1, t: -W };
+  R.K = R.k * worth(R.phi); hist = []; tripped = false; $("trip").textContent = "Trip reactor";
+  record(); while (R.t < 0) hour(); draw();
+}
+function target() {
+  if (tripped) return 0;
+  if ($("mode").value === "manual") return $("power").value / 100;
+  const h = ((R.t % 24) + 24) % 24; return h >= 9 && h < 16 ? 0.5 : 1;
+}
+const rodsReal = p => R0 + R.b + A0 * R.a * (1 - p) - (R.K * R.x - K0);
+function record() {
+  const n = $("noisy").checked ? 3 : 1;
+  const r = { t: R.t, p: R.p, xe: R.K * R.x - K0, rods: rodsReal(R.p), mp: R.p * R.g + n * 0.01 * gauss(), mr: R.p === 0 && hist.length ? hist[hist.length - 1].mr : rodsReal(R.p) * R.s + n * 0.2 * gauss() };
+  hist.push(r); if (hist.length > 97 + W) hist.shift();
+  if (hist.length > W) {
+    const w = hist.slice(-W - 1), obs = w.map(h => h.mp).concat(w.map(h => h.mr)), e = hybrid(obs);
+    r.est = e[0] - K0; r.io = e[1]; r.ml = network(MODEL.ml, obs)[0] - K0; r.guard = guarded(obs); r.band = r.guard ? MODEL.bandTrip : MODEL.band;
+  }
+}
+function hour() {
+  for (let s = 0; s < 6; s++) {
+    const g = target(), p1 = g === 0 ? 0 : R.p + Math.max(-0.05, Math.min(0.05, g - R.p)), p0 = g === 0 ? 0 : R.p;
+    [R.i, R.x] = step(R.i, R.x, p0, p1, R.phi); R.p = p1; R.t += 1 / 6;
+  }
+  R.t = Math.round(R.t); R.b += 0.05 * gauss(); record();
+}
+function wait(xe, io) {         // hours until the rods can make up for the xenon, at zero power
+  let x = xe / K0, i = io / K0, last = 0;
+  for (let j = 0; j <= 432; j++) { if (K0 * x > K0 + R0) last = j / 6; [i, x] = step(i, x, 0, 0, PHI0); }
+  return last;
+}
+// ---------- drawing ----------
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const dots = [...Array(400)].map(() => [Math.random(), Math.random()]);
+function setup(c) { const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; c.width = w * d; c.height = h * d; const g = c.getContext("2d"); g.scale(d, d); return [g, w, h]; }
+function drawCore(r) {
+  const [g, w, h] = setup($("core")), x0 = w * 0.14, cw = w * 0.72, y0 = 14, ch = h * 0.72;
+  g.strokeStyle = css("--rod"); g.lineWidth = 5; g.beginPath(); g.roundRect(x0 - 12, 5, cw + 24, h - 12, 28); g.stroke();
+  g.fillStyle = `hsl(${12 + 26 * r.p} 85% ${13 + 40 * r.p}%)`; g.fillRect(x0, y0, cw, ch);
+  g.fillStyle = "#5eead4"; const k = Math.max(0, Math.min(400, 150 * (r.xe + K0) / K0));
+  for (let n = 0; n < k; n++) { g.beginPath(); g.arc(x0 + 5 + dots[n][0] * (cw - 10), y0 + 5 + dots[n][1] * (ch - 10), 2.1, 0, 7); g.fill(); }
+  const depth = r.p === 0 ? 1 : Math.max(0, Math.min(1, r.rods / 25)); g.fillStyle = css("--rod");
+  for (let n = 0; n < 6; n++) g.fillRect(x0 + cw * (0.1 + 0.16 * n) - 4, y0 + ch * (1 - depth), 8, ch * depth + h - y0 - ch - 14);
+}
+function drawPlot() {
+  const [g, w, h] = setup($("plot")), L = 46, right = w - 8, now = hist[hist.length - 1].t, t0 = Math.max(0, now - 96), X = t => L + (t - t0) / 96 * (right - L);
+  const show = hist.filter(r => r.t >= t0), pT = 18, pB = h * 0.27, xT = h * 0.37, xB = h - 34, YP = p => pB - p / 1.1 * (pB - pT), YX = v => xB - (v + 8) / 38 * (xB - xT);
+  g.font = "12px system-ui"; g.lineWidth = 1; g.strokeStyle = css("--line"); g.fillStyle = css("--muted");
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (const p of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, YP(p)); g.lineTo(right, YP(p)); g.stroke(); g.fillText(p * 100 + "%", L - 6, YP(p)); }
+  for (const v of [0, 10, 20, 30]) { g.beginPath(); g.moveTo(L, YX(v)); g.lineTo(right, YX(v)); g.stroke(); g.fillText(v, L - 6, YX(v)); }
+  g.textAlign = "center"; for (let t = Math.ceil(t0 / 24) * 24; t <= t0 + 96; t += 24) { g.beginPath(); g.moveTo(X(t), pT); g.lineTo(X(t), xB); g.stroke(); if (X(t) < right - 15) g.fillText("day " + (t / 24 + 1), X(t) + (t === t0 ? 14 : 0), xB + 14); }
+  g.textAlign = "left"; g.fillText("Power", L, 7); g.fillText("Xenon above normal (mk)", L, xT - 12);
+  g.save(); g.beginPath(); g.rect(L, xT, right - L, xB - xT); g.clip();
+  g.globalAlpha = 0.1; g.fillStyle = css("--red"); g.fillRect(L, xT, right - L, YX(R0) - xT);
+  g.globalAlpha = 0.22; g.fillStyle = css("--green"); g.beginPath(); show.forEach(r => g.lineTo(X(r.t), YX(r.est + r.band))); show.slice().reverse().forEach(r => g.lineTo(X(r.t), YX(r.est - r.band))); g.fill(); g.globalAlpha = 1;
+  const line = (f, col, wd, dash = []) => { g.strokeStyle = css(col); g.lineWidth = wd; g.setLineDash(dash); g.beginPath(); show.forEach(r => g.lineTo(X(r.t), f(r))); g.stroke(); g.setLineDash([]); };
+  line(r => YX(r.ml), "--rod", 2, [2, 4]); line(r => YX(r.est), "--green", 2.5); line(r => YX(r.xe), "--ink", 1.5, [6, 4]);
+  g.fillStyle = css("--red"); g.fillText("Too much xenon for the rods: no restart", L + 6, xT + 10);
+  g.restore(); line(r => YP(r.p), "--blue", 2.5);
+}
+function draw() {
+  const r = hist[hist.length - 1], mk = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + " mk", w = wait(r.est + K0, r.io), bad = r.p === 0 && r.xe > R0;
+  drawCore(r); drawPlot();
+  $("vTrue").textContent = mk(r.xe); $("vEst").textContent = mk(r.est); $("vMl").textContent = mk(r.ml);
+  $("vNet").textContent = r.guard ? "off (guard)" : "on";
+  $("vWait").previousElementSibling.textContent = r.p === 0 ? "Predicted wait left" : "If tripped now, wait"; $("vWait").textContent = "about " + Math.round(w) + " h";
+  $("trip").disabled = bad;
+  $("status").className = bad ? "bad" : "";
+  $("status").textContent = `Day ${Math.floor(r.t / 24) + 1}, ${String(r.t % 24).padStart(2, "0")}:00. ` + (r.p === 0 ? (bad ? "Tripped. Too much xenon to restart." : "Tripped. The rods can still handle the xenon, so a restart is possible.") : `Running at ${Math.round(r.p * 100)}% power.`);
+}
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
+$("trip").onclick = () => { tripped = !tripped; if (!tripped) R.p = 0.05; $("trip").textContent = tripped ? "Restart" : "Trip reactor"; if (!playing) { hour(); draw(); } };
+$("reset").onclick = reset;
+$("power").oninput = () => { $("mode").value = "manual"; $("powerOut").textContent = $("power").value + "%"; };
+addEventListener("resize", draw);
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { playing = false; $("play").textContent = "Play"; }
+reset();
+setInterval(() => { if (playing) { hour(); draw(); } }, 250);
+</script>
+</body>
+</html>
